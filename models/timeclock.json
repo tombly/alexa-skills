@@ -8,7 +8,13 @@
                     "slots": [
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         }
                     ],
                     "samples": [
@@ -40,11 +46,22 @@
                     "slots": [
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         },
                         {
                             "name": "HoursNumber",
-                            "type": "AMAZON.NUMBER"
+                            "type": "AMAZON.NUMBER",
+                            "samples": [
+                                "{HoursNumber}",
+                                "{HoursNumber} hours",
+                                "{HoursNumber} hour"
+                            ]
                         }
                     ],
                     "samples": [
@@ -63,11 +80,22 @@
                     "slots": [
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         },
                         {
                             "name": "MinutesNumber",
-                            "type": "AMAZON.NUMBER"
+                            "type": "AMAZON.NUMBER",
+                            "samples": [
+                                "{MinutesNumber}",
+                                "{MinutesNumber} minutes",
+                                "{MinutesNumber} minute"
+                            ]
                         }
                     ],
                     "samples": [
@@ -87,15 +115,31 @@
                     "slots": [
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         },
                         {
                             "name": "HoursNumber",
-                            "type": "AMAZON.NUMBER"
+                            "type": "AMAZON.NUMBER",
+                            "samples": [
+                                "{HoursNumber}",
+                                "{HoursNumber} hours",
+                                "{HoursNumber} hour"
+                            ]
                         },
                         {
                             "name": "MinutesNumber",
-                            "type": "AMAZON.NUMBER"
+                            "type": "AMAZON.NUMBER",
+                            "samples": [
+                                "{MinutesNumber}",
+                                "{MinutesNumber} minutes",
+                                "{MinutesNumber} minute"
+                            ]
                         }
                     ],
                     "samples": [
@@ -130,7 +174,13 @@
                     "slots": [
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         }
                     ],
                     "samples": [
@@ -145,7 +195,13 @@
                     "slots": [
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         }
                     ],
                     "samples": [
@@ -156,15 +212,60 @@
                     ]
                 },
                 {
+                    "name": "AddHoursAndAHalfIntent",
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
+                        },
+                        {
+                            "name": "HoursNumber",
+                            "type": "AMAZON.NUMBER",
+                            "samples": [
+                                "{HoursNumber}",
+                                "{HoursNumber} hours",
+                                "{HoursNumber} hour"
+                            ]
+                        }
+                    ],
+                    "samples": [
+                        "add {HoursNumber} and a half hours {TaskName}",
+                        "add {HoursNumber} and a half hours to {TaskName}",
+                        "add {HoursNumber} and a half hours for {TaskName}",
+                        "add {HoursNumber} and a half hours of {TaskName}",
+                        "add {HoursNumber} hours and a half {TaskName}",
+                        "add {HoursNumber} hours and a half to {TaskName}",
+                        "add {HoursNumber} hours and a half for {TaskName}",
+                        "add {HoursNumber} hours and a half of {TaskName}"
+                    ]
+                },
+                {
                     "name": "AddOneHourMinutesIntent",
                     "slots": [
                         {
                             "name": "MinutesNumber",
-                            "type": "AMAZON.NUMBER"
+                            "type": "AMAZON.NUMBER",
+                            "samples": [
+                                "{MinutesNumber}",
+                                "{MinutesNumber} minutes",
+                                "{MinutesNumber} minute"
+                            ]
                         },
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         }
                     ],
                     "samples": [
@@ -187,7 +288,13 @@
                     "slots": [
                         {
                             "name": "TaskName",
-                            "type": "LIST_OF_TASK_NAMES"
+                            "type": "LIST_OF_TASK_NAMES",
+                            "samples": [
+                                "{TaskName}",
+                                "to {TaskName}",
+                                "for {TaskName}",
+                                "of {TaskName}"
+                            ]
                         }
                     ],
                     "samples": [
@@ -685,6 +792,183 @@
         },
         "dialog": {
             "intents": [
+                {
+                    "name": "TellTaskTimeIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddHoursIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        },
+                        {
+                            "name": "HoursNumber",
+                            "type": "AMAZON.NUMBER",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddMinutesIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        },
+                        {
+                            "name": "MinutesNumber",
+                            "type": "AMAZON.NUMBER",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddHoursMinutesIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        },
+                        {
+                            "name": "HoursNumber",
+                            "type": "AMAZON.NUMBER",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        },
+                        {
+                            "name": "MinutesNumber",
+                            "type": "AMAZON.NUMBER",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddOneHourIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddOneHourAndAHalfIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddHoursAndAHalfIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        },
+                        {
+                            "name": "HoursNumber",
+                            "type": "AMAZON.NUMBER",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddOneHourMinutesIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "MinutesNumber",
+                            "type": "AMAZON.NUMBER",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        },
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
+                {
+                    "name": "AddHalfHourIntent",
+                    "delegationStrategy": "SKILL_RESPONSE",
+                    "confirmationRequired": false,
+                    "prompts": {},
+                    "slots": [
+                        {
+                            "name": "TaskName",
+                            "type": "LIST_OF_TASK_NAMES",
+                            "elicitationRequired": false,
+                            "confirmationRequired": false,
+                            "prompts": {}
+                        }
+                    ]
+                },
                 {
                     "name": "ClearTimeIntent",
                     "confirmationRequired": true,

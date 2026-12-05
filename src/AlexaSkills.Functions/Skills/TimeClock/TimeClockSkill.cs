@@ -7,7 +7,6 @@ namespace AlexaSkills.Skills.TimeClock;
 public sealed class TimeClockSkill(ITimeCardStore store, ILogger<TimeClockSkill> logger) : Skill
 {
     private const string CardTitle = "Time Card";
-    private const string SayAgain = "please say that again";
     private const string NextHelp = "You can add time to a task, get your current times, or say help. What would you like?";
     private const string Help = "Here's some things you can say, add a ten minute break, add 2 hours and twenty minutes to meetings. tell me my hours. clear my hours. and exit.";
     private const string AfterClear = "You can add time to a task, clear all hours, or exit. What would you like?";
@@ -25,6 +24,7 @@ public sealed class TimeClockSkill(ITimeCardStore store, ILogger<TimeClockSkill>
         ["AddOneHourIntent"] = (1, 0),
         ["AddOneHourMinutesIntent"] = (1, null),
         ["AddOneHourAndAHalfIntent"] = (1, 30),
+        ["AddHoursAndAHalfIntent"] = (null, 30),
         ["AddHalfHourIntent"] = (0, 30),
     };
 
@@ -60,23 +60,24 @@ public sealed class TimeClockSkill(ITimeCardStore store, ILogger<TimeClockSkill>
 
     private async Task<SkillResponse> AddTimeAsync(SkillRequest request, Intent intent, (int? Hours, int? Minutes) amount, CancellationToken cancellationToken)
     {
-        var hours = amount.Hours ?? ReadNumber(intent, "HoursNumber");
+        string? problem = null;
+        var hours = amount.Hours ?? ReadNumber(intent, "HoursNumber", "hours", out problem);
         if (hours is null)
         {
-            return AskAgain(intent, "hours", "no usable number of hours");
+            return AskFor(intent, "HoursNumber", "sorry, I didn't catch the hours.", "How many hours?", problem!);
         }
 
-        var minutes = amount.Minutes ?? ReadNumber(intent, "MinutesNumber");
+        var minutes = amount.Minutes ?? ReadNumber(intent, "MinutesNumber", "minutes", out problem);
         if (minutes is null)
         {
-            return AskAgain(intent, "minutes", "no usable number of minutes");
+            return AskFor(intent, "MinutesNumber", "sorry, I didn't catch the minutes.", "How many minutes?", problem!);
         }
 
         var timeCard = await LoadAsync(request, cancellationToken);
         var task = timeCard.FindTask(intent.ResolvedSlotValue("TaskName"));
         if (task is null)
         {
-            return AskAgainForTask(intent);
+            return AskForTask(intent);
         }
 
         var added = hours.Value * 60 + minutes.Value;
@@ -126,7 +127,7 @@ public sealed class TimeClockSkill(ITimeCardStore store, ILogger<TimeClockSkill>
         var task = timeCard.FindTask(intent.ResolvedSlotValue("TaskName"));
         if (task is null)
         {
-            return AskAgainForTask(intent);
+            return AskForTask(intent);
         }
 
         var minutes = timeCard.MinutesFor(task);
@@ -148,14 +149,16 @@ public sealed class TimeClockSkill(ITimeCardStore store, ILogger<TimeClockSkill>
             new Card("Available Tasks", string.Join(", ", tasks.Select(textInfo.ToTitleCase))));
     }
 
-    private SkillResponse AskAgainForTask(Intent intent) =>
-        AskAgain(intent, "task", string.IsNullOrWhiteSpace(intent.SlotValue("TaskName")) ? "no task" : "a task not on the list");
+    private SkillResponse AskForTask(Intent intent) => string.IsNullOrWhiteSpace(intent.SlotValue("TaskName"))
+        ? AskFor(intent, "TaskName", "sorry, I didn't catch the task.", "Which task?", "no task")
+        : AskFor(intent, "TaskName", "sorry, that isn't one of my tasks.", "Which task?", "a task not on the list");
 
+    // Asks for just the piece that was missing and keeps the rest, so "two" or "meetings" is enough of an answer.
     // Logs why, but not what the user said, to show what people ask for that the skill can't do.
-    private SkillResponse AskAgain(Intent intent, string missing, string reason)
+    private SkillResponse AskFor(Intent intent, string slot, string apology, string question, string reason)
     {
         logger.LogInformation("{Skill} asked again on {Intent}, which had {Reason}", Name, intent.Name, reason);
-        return Reply.Ask($"sorry, I did not hear the {missing}, {SayAgain}", SayAgain);
+        return Reply.ElicitSlot($"{apology} {question}", question, slot, intent);
     }
 
     private Task<TimeCard> LoadAsync(SkillRequest request, CancellationToken cancellationToken) =>
@@ -164,9 +167,17 @@ public sealed class TimeClockSkill(ITimeCardStore store, ILogger<TimeClockSkill>
     private static string UserId(SkillRequest request) =>
         request.UserId ?? throw new InvalidOperationException("The Alexa request has no user ID.");
 
-    // AMAZON.NUMBER slots hold plain digits, or "?" when Alexa didn't catch the number.
-    private static int? ReadNumber(Intent intent, string slot) =>
-        int.TryParse(intent.SlotValue(slot), NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number <= MaxNumber
-            ? number
+    // AMAZON.NUMBER slots hold plain digits, or "?" when Alexa heard a number but couldn't tell which.
+    // When the slot isn't usable, problem says why for the log, without what the user said.
+    private static int? ReadNumber(Intent intent, string slot, string unit, out string? problem)
+    {
+        var value = intent.SlotValue(slot);
+        var number = 0;
+        problem = string.IsNullOrEmpty(value) ? $"no number of {unit}"
+            : value == "?" ? $"a number of {unit} Alexa couldn't make out"
+            : !int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out number) ? $"a number of {unit} that wasn't plain digits"
+            : number > MaxNumber ? $"too many {unit}"
             : null;
+        return problem is null ? number : null;
+    }
 }
