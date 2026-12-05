@@ -38,6 +38,16 @@ public class TimeClockTests
     }
 
     [Fact]
+    public async Task Adds_some_hours_and_a_half()
+    {
+        // Without this intent, Alexa heard "two and a half hours" as AddHoursIntent with 2 and the half was lost.
+        var response = await Send(Requests.IntentRequest("AddHoursAndAHalfIntent", ("TaskName", "meetings"), ("HoursNumber", "2")));
+
+        Assert.Equal("added 2 hours and 30 minutes for meetings. meetings has a total of 2 hours and 30 minutes", response.Response.OutputSpeech?.Text);
+        Assert.Equal(150, _store.Load(Requests.UserId).MinutesFor("meetings"));
+    }
+
+    [Fact]
     public async Task Adds_an_hour_and_some_minutes()
     {
         await Send(Requests.IntentRequest("AddOneHourMinutesIntent", ("TaskName", "travel"), ("MinutesNumber", "15")));
@@ -55,25 +65,60 @@ public class TimeClockTests
     }
 
     [Theory]
-    [InlineData("?")]
-    [InlineData("-5")]
-    [InlineData(null)]
-    public async Task Asks_again_when_it_did_not_catch_the_number(string? hours)
+    [InlineData(null, "no number of hours")]
+    [InlineData("", "no number of hours")]
+    [InlineData("?", "a number of hours Alexa couldn't make out")]
+    [InlineData("-5", "a number of hours that wasn't plain digits")]
+    [InlineData("100001", "too many hours")]
+    public async Task Asks_for_the_number_when_it_did_not_catch_it(string? hours, string reason)
     {
         var response = await Send(Requests.IntentRequest("AddHoursIntent", ("TaskName", "email"), ("HoursNumber", hours)));
 
-        Assert.Equal("sorry, I did not hear the hours, please say that again", response.Response.OutputSpeech?.Text);
+        Assert.Equal("sorry, I didn't catch the hours. How many hours?", response.Response.OutputSpeech?.Text);
+        Assert.Equal("How many hours?", response.Response.Reprompt?.OutputSpeech.Text);
         Assert.False(response.Response.ShouldEndSession);
+        Assert.Equal("HoursNumber", Assert.Single(response.Response.Directives!).SlotToElicit);
         Assert.Empty(_store.Rows);
-        Assert.Equal("TimeClock asked again on AddHoursIntent, which had no usable number of hours", _logger.LatestRecord.Message);
+        Assert.Equal($"TimeClock asked again on AddHoursIntent, which had {reason}", _logger.LatestRecord.Message);
     }
 
     [Fact]
-    public async Task Asks_again_for_a_task_it_does_not_know()
+    public async Task Keeps_the_rest_of_the_request_while_asking_for_the_missing_piece()
     {
-        var response = await Send(Requests.IntentRequest("AddOneHourIntent", ("TaskName", "gardening")));
+        var response = await Send(Requests.IntentRequest("AddHoursMinutesIntent", ("TaskName", "meetings"), ("HoursNumber", "?"), ("MinutesNumber", "20")));
 
-        Assert.Equal("sorry, I did not hear the task, please say that again", response.Response.OutputSpeech?.Text);
+        var ask = Assert.Single(response.Response.Directives!);
+        Assert.Equal("Dialog.ElicitSlot", ask.Type);
+        Assert.Equal("HoursNumber", ask.SlotToElicit);
+        Assert.Equal("AddHoursMinutesIntent", ask.UpdatedIntent?.Name);
+        Assert.Equal("meetings", ask.UpdatedIntent?.Slots["TaskName"].Value);
+        Assert.Equal("20", ask.UpdatedIntent?.Slots["MinutesNumber"].Value);
+        Assert.Null(ask.UpdatedIntent?.Slots["HoursNumber"].Value);
+    }
+
+    [Fact]
+    public async Task Adds_the_time_once_the_user_answers()
+    {
+        await Send(Requests.IntentRequest("AddHoursMinutesIntent", ("TaskName", "meetings"), ("HoursNumber", null), ("MinutesNumber", "20")));
+
+        // Alexa sends the same intent back with the answer in the slot it asked for.
+        var answered = await Send(Requests.IntentRequest("AddHoursMinutesIntent", ("TaskName", "meetings"), ("HoursNumber", "2"), ("MinutesNumber", "20")).InConversation());
+
+        Assert.Equal("added 2 hours and 20 minutes for meetings. meetings has a total of 2 hours and 20 minutes", answered.Response.OutputSpeech?.Text);
+        Assert.Equal(140, _store.Load(Requests.UserId).MinutesFor("meetings"));
+    }
+
+    [Theory]
+    [InlineData("gardening", "sorry, that isn't one of my tasks. Which task?")]
+    [InlineData(null, "sorry, I didn't catch the task. Which task?")]
+    public async Task Asks_for_the_task_when_it_does_not_know_it(string? task, string speech)
+    {
+        var response = await Send(Requests.IntentRequest("AddOneHourIntent", ("TaskName", task)));
+
+        Assert.Equal(speech, response.Response.OutputSpeech?.Text);
+        var ask = Assert.Single(response.Response.Directives!);
+        Assert.Equal("TaskName", ask.SlotToElicit);
+        Assert.Null(ask.UpdatedIntent?.Slots["TaskName"].Value);
         Assert.Empty(_store.Rows);
     }
 
@@ -81,7 +126,7 @@ public class TimeClockTests
     [InlineData("AddOneHourIntent", "gardening", "a task not on the list")]
     [InlineData("AddOneHourIntent", null, "no task")]
     [InlineData("TellTaskTimeIntent", "gardening", "a task not on the list")]
-    [InlineData("AddMinutesIntent", "email", "no usable number of minutes")]
+    [InlineData("AddMinutesIntent", "email", "no number of minutes")]
     public async Task Logs_why_it_asked_again_but_not_what_was_said(string intent, string? task, string reason)
     {
         await Send(Requests.IntentRequest(intent, ("TaskName", task)));

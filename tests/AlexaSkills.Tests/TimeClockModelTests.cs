@@ -39,6 +39,22 @@ public class TimeClockModelTests
     }
 
     [Fact]
+    public void Alexa_can_ask_for_each_slot_the_skill_asks_for()
+    {
+        // The skill asks for a missing number or task with Dialog.ElicitSlot. Alexa needs the intent in the dialog model,
+        // and samples for the slot, to understand a short answer such as "two" or "meetings".
+        var dialogIntents = InteractionModel.GetProperty("dialog").GetProperty("intents").EnumerateArray()
+            .ToDictionary(intent => intent.GetProperty("name").GetString()!);
+        var missing = InteractionModel.GetProperty("languageModel").GetProperty("intents").EnumerateArray()
+            .Where(intent => intent.TryGetProperty("slots", out _))
+            .SelectMany(intent => intent.GetProperty("slots").EnumerateArray().Select(slot => (Intent: intent.GetProperty("name").GetString()!, Slot: slot)))
+            .Where(entry => !entry.Slot.TryGetProperty("samples", out var samples) || samples.GetArrayLength() == 0 || !dialogIntents.ContainsKey(entry.Intent))
+            .Select(entry => $"{entry.Intent}.{entry.Slot.GetProperty("name").GetString()}");
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
     public void Alexa_confirms_before_clearing()
     {
         var clear = InteractionModel.GetProperty("dialog").GetProperty("intents").EnumerateArray()

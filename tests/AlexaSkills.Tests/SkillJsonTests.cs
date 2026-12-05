@@ -43,6 +43,45 @@ public class SkillJsonTests
     }
 
     [Fact]
+    public void Asking_for_a_slot_sends_back_the_rest_of_the_intent()
+    {
+        var intent = new Intent("AddHoursMinutesIntent", new Dictionary<string, Slot>
+        {
+            ["TaskName"] = new("meetings", null),
+            ["HoursNumber"] = new("?", null),
+            ["MinutesNumber"] = new("20", null),
+        });
+
+        var json = JsonSerializer.Serialize(Reply.ElicitSlot("How many hours?", "How many hours?", "HoursNumber", intent), AlexaJson.Options);
+
+        AssertJsonEqual("""
+            {
+              "version": "1.0",
+              "response": {
+                "outputSpeech": { "type": "PlainText", "text": "How many hours?" },
+                "reprompt": { "outputSpeech": { "type": "PlainText", "text": "How many hours?" } },
+                "shouldEndSession": false,
+                "directives": [
+                  {
+                    "type": "Dialog.ElicitSlot",
+                    "slotToElicit": "HoursNumber",
+                    "updatedIntent": {
+                      "name": "AddHoursMinutesIntent",
+                      "confirmationStatus": "NONE",
+                      "slots": {
+                        "TaskName": { "name": "TaskName", "value": "meetings", "confirmationStatus": "NONE" },
+                        "HoursNumber": { "name": "HoursNumber", "confirmationStatus": "NONE" },
+                        "MinutesNumber": { "name": "MinutesNumber", "value": "20", "confirmationStatus": "NONE" }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+            """, json);
+    }
+
+    [Fact]
     public void Ssml_is_wrapped_in_speak_tags()
     {
         var json = JsonSerializer.Serialize(Reply.Tell(OutputSpeech.FromSsml("""<say-as interpret-as="spell-out">12</say-as>""")), AlexaJson.Options);
